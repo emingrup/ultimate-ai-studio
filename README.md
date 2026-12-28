@@ -10,7 +10,7 @@ Google AI Studio'yu GitHub ile birleştiren hızlı Electron masaüstü uygulama
 - **AI Studio'ya aktarma:** Seçilen repo yeni proje olarak klonlanır. Repo bağlantısı panoya kopyalanır. AI Studio Build içinde **Import from GitHub** ile içe aktarılır.
 - **Mix ile klonlama:** Repo klonlanır. Dosyalar `MIX.md` ve pano içinde tek bağlama dönüştürülür. AI Studio'da yapıştırıp uygulama klonlanır.
 - **İçe aktarılanlar:** Yerel klon kayıtları, klasörü açma ve kaydı silme.
-- **Tek akış derleme:** GitHub Actions içinde Electron AppImage ve universal APK aynı işte derlenir. Release oluşturulmaz.
+- **Tek akış derleme:** GitHub Actions içinde Electron AppImage ve universal APK aynı işte derlenir ve GitHub Release sürümüne eklenir. Artifact kullanılmaz.
 
 ## Geliştirme
 
@@ -59,6 +59,6 @@ cd android && gradle assembleRelease
 1. Web arayüzü derlenir.
 2. Universal APK derlenir.
 3. Electron AppImage derlenir.
-4. İki dosya `ultimate-ai-studio-build` adıyla iş akışı çıktısı olarak yüklenir.
+4. İki dosya `v<package.json sürümü>` etiketli GitHub Release sürümüne eklenir (ör. `v1.0.0`).
 
-GitHub Release oluşturulmaz.
+Sürüm zaten varsa dosyalar o sürümde güncellenir. Artifact yüklenmez.

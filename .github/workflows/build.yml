@@ -1,7 +1,7 @@
-name: Build Electron AppImage & Universal APK
+name: Build Electron AppImage & Universal APK (Release)
 
 # Tek akış: aynı iş içinde Electron AppImage ve universal APK derlenir.
-# GitHub Release oluşturulmaz. Çıktılar yalnızca iş akışı çıktısı (artifact) olarak yüklenir.
+# Çıktılar GitHub Release sürümüne eklenir. Artifact (iş akışı çıktısı) kullanılmaz.
 
 on:
   push:
@@ -10,11 +10,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Tek akış · AppImage + Universal APK
+    name: Tek akış · AppImage + Universal APK · Release
     runs-on: ubuntu-latest
 
     steps:
@@ -102,21 +102,35 @@ jobs:
         working-directory: android
         run: |
           gradle assembleRelease --no-daemon --stacktrace
-          mkdir -p ../artifacts
-          cp app/build/outputs/apk/release/app-release.apk ../artifacts/Ultimate-AI-Studio-android-universal.apk
-          ls -lh ../artifacts/Ultimate-AI-Studio-android-universal.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Ultimate-AI-Studio-android-universal.apk
+          ls -lh ../Ultimate-AI-Studio-android-universal.apk
 
       - name: Build Electron AppImage
         run: |
           npm run dist:linux
-          mkdir -p artifacts
-          cp release/Ultimate-AI-Studio-linux-x86_64.AppImage artifacts/Ultimate-AI-Studio-linux-x86_64.AppImage
-          ls -lh artifacts/Ultimate-AI-Studio-linux-x86_64.AppImage
+          cp release/Ultimate-AI-Studio-linux-x86_64.AppImage ./Ultimate-AI-Studio-linux-x86_64.AppImage
+          ls -lh ./Ultimate-AI-Studio-linux-x86_64.AppImage
 
-      - name: Upload build outputs (no GitHub Release)
-        uses: actions/upload-artifact@v4
+      - name: Determine release tag
+        id: meta
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v${VERSION}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Release tag: ${TAG}"
+
+      - name: Publish AppImage & universal APK to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: ultimate-ai-studio-build
-          path: artifacts/*
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Ultimate AI Studio ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          make_latest: "true"
+          overwrite_files: true
+          files: |
+            Ultimate-AI-Studio-android-universal.apk
+            Ultimate-AI-Studio-linux-x86_64.AppImage

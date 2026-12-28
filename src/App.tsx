@@ -151,9 +151,16 @@ export default function App() {
     async (token: string) => {
       setAuthBusy(true);
       setAuthError('');
-      const res = await api.github.login(token);
+      let res: Awaited<ReturnType<typeof api.github.login>>;
+      try {
+        res = await api.github.login(token);
+      } catch (err) {
+        setAuthBusy(false);
+        setAuthError(`Giriş yapılamadı: ${err instanceof Error ? err.message : String(err)}`);
+        return;
+      }
       setAuthBusy(false);
-      if (!res.authenticated) {
+      if (!res.ok || !res.authenticated) {
         setAuthError(res.error || 'Giriş başarısız.');
         return;
       }

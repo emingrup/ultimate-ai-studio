@@ -554,6 +554,8 @@ function registerIpc() {
     if (!token) return { ok: true, authenticated: false };
     const info = await fetchUser(token);
     if (!info.ok) {
+      // Kayıtlı jeton artık geçersizse temizle ki kullanıcı yeni jeton girebilsin.
+      if (readJson(authFile(), null) && info.status === 401) clearToken();
       return { ok: true, authenticated: false, error: info.error };
     }
     return {
@@ -567,11 +569,16 @@ function registerIpc() {
 
   ipcMain.handle('github:login', async (_event, token) => {
     const clean = typeof token === 'string' ? token.trim() : '';
-    if (!clean) return { ok: false, error: 'Jeton boş olamaz.' };
-    const info = await fetchUser(clean);
-    if (!info.ok) return { ok: false, error: info.error };
-    saveToken(clean);
-    return { ok: true, user: info.user, scopes: info.scopes, source: 'saved' };
+    if (!clean) return { ok: false, authenticated: false, error: 'Jeton boş olamaz.' };
+    try {
+      const info = await fetchUser(clean);
+      if (!info.ok) return { ok: false, authenticated: false, error: info.error || 'GitHub jetonu doğrulanamadı.' };
+      saveToken(clean);
+      return { ok: true, authenticated: true, user: info.user, scopes: info.scopes, source: 'saved' };
+    } catch (err) {
+      const detail = err && err.message ? err.message : String(err);
+      return { ok: false, authenticated: false, error: `Giriş yapılamadı: ${detail}` };
+    }
   });
 
   ipcMain.handle('github:logout', async () => {
