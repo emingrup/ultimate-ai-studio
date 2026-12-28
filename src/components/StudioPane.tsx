@@ -136,9 +136,29 @@ export function StudioPane({ initialUrl }: StudioPaneProps) {
       >
         GitHub'dan içe aktarma: Build sayfasında yazı kutusunun solundaki <strong>+ (Add files)</strong>{' '}
         düğmesine basın. <strong>Import from GitHub</strong> penceresinde GitHub izni uygulama içinde açılır;
-        izni orada onaylayın. <strong>"The caller does not have permission"</strong> görürseniz GitHub'da Google AI
-        Studio uygulamasının bu repoya erişimi olduğundan emin olun. Yine olmazsa <strong>Upload files</strong> ile
-        hazır ZIP dosyasını yükleyin.
+        izni orada onaylayın. <strong>"The caller does not have permission"</strong> sürerse Google AI Studio GitHub
+        uygulamasını GitHub'dan kaldırıp aşağıdaki düğmeyle yeniden kurun. Yine olmazsa <strong>Upload files</strong>{' '}
+        ile hazır ZIP dosyasını yükleyin.
+        {isDesktop ? (
+          <span className="action-row" style={{ marginTop: 6 }}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                void api.studio.navigate('https://aistudio.google.com/auth/github').then(() => syncBounds());
+              }}
+            >
+              GitHub bağlantısını yeniden kur
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => void api.system.openExternal('https://github.com/settings/installations')}
+            >
+              GitHub uygulama kurulumları
+            </button>
+          </span>
+        ) : null}
       </div>
 
       <div className="studio-frame" ref={wrapRef}>

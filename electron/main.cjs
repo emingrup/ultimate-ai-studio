@@ -419,6 +419,7 @@ const AUTH_POPUP_SUFFIXES = [
 ];
 
 function isAuthPopupUrl(url) {
+  if (url === 'about:blank') return true;
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
