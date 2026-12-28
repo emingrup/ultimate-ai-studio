@@ -504,8 +504,21 @@ export function ImportDialog({ repo, onClose, onOpenStudio, onProjectsChanged, o
           <div className="info-box">
             {mode === 'mix'
               ? 'Mix: repo dosyaları tek bir bağlam dosyasına dönüştürülür. Büyük ve ikili dosyalar atlanır.'
-              : 'İçe aktarma: repo klonlanır ve ZIP hazırlanır. Build sayfasında + menüsünde Import from GitHub yoksa Upload files / Dosya yükle ile ZIP dosyasını seçin.'}
+              : 'İçe aktarma: repo klonlanır ve ZIP hazırlanır. Build sayfasında + menüsünden Import from GitHub seçin. "The caller does not have permission" hatası görürseniz GitHub izin penceresini onaylayın ya da Upload files / Dosya yükle ile ZIP dosyasını seçin.'}
           </div>
+          {mode === 'import' && isDesktop ? (
+            <div className="action-row" style={{ marginTop: 8 }}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() =>
+                  void api.system.openExternal('https://github.com/apps/google-ai-studio/installations/new')
+                }
+              >
+                <ExternalLink size={13} /> Google AI Studio GitHub uygulamasını kur
+              </button>
+            </div>
+          ) : null}
         </>
       ) : (
         <>

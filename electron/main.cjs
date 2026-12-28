@@ -406,6 +406,61 @@ function isStudioUrl(url) {
   }
 }
 
+// AI Studio'nun GitHub/Google yetkilendirmesi bir popup penceresinde tamamlanır.
+// Bu pencereler gömülü oturumu (partition) paylaşmalı; dış tarayıcıya atılırsa
+// OAuth geri dönüşü uygulamaya ulaşmaz ve "caller does not have permission" oluşur.
+const AUTH_POPUP_HOSTS = new Set(['github.com', 'ai.studio', 'gist.github.com']);
+const AUTH_POPUP_SUFFIXES = [
+  '.google.com',
+  '.googleapis.com',
+  '.gstatic.com',
+  '.github.com',
+  '.githubusercontent.com',
+];
+
+function isAuthPopupUrl(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (AUTH_POPUP_HOSTS.has(host)) return true;
+    return AUTH_POPUP_SUFFIXES.some((suffix) => host.endsWith(suffix));
+  } catch {
+    return false;
+  }
+}
+
+function authPopupWindowOptions() {
+  return {
+    width: 560,
+    height: 760,
+    parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined,
+    modal: false,
+    autoHideMenuBar: true,
+    backgroundColor: '#0b0b0f',
+    title: 'GitHub / Google bağlantısı',
+    webPreferences: {
+      partition: 'persist:google-aistudio',
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  };
+}
+
+function attachPopupHandler(contents) {
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isAuthPopupUrl(url)) {
+      return { action: 'allow', overrideBrowserWindowOptions: authPopupWindowOptions() };
+    }
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+}
+
 function ensureStudioView() {
   if (studioView && !studioView.webContents.isDestroyed()) return studioView;
 
@@ -431,13 +486,10 @@ function ensureStudioView() {
     },
   });
   studioView.setBackgroundColor('#0b0b0f');
-  studioView.webContents.setWindowOpenHandler(({ url }) => {
-    if (isStudioUrl(url) || url.startsWith('https://accounts.google.com')) {
-      void studioView.webContents.loadURL(url);
-    } else if (url.startsWith('https://') || url.startsWith('http://')) {
-      void shell.openExternal(url);
-    }
-    return { action: 'deny' };
+  attachPopupHandler(studioView.webContents);
+  studioView.webContents.on('did-create-window', (child) => {
+    child.setMenuBarVisibility(false);
+    attachPopupHandler(child.webContents);
   });
 
   const emitNav = () => {

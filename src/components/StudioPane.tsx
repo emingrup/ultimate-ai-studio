@@ -135,8 +135,10 @@ export function StudioPane({ initialUrl }: StudioPaneProps) {
         }}
       >
         GitHub'dan içe aktarma: Build sayfasında yazı kutusunun solundaki <strong>+ (Add files)</strong>{' '}
-        düğmesine basın. <strong>Import from GitHub</strong> yoksa <strong>Upload files</strong> seçip repo
-        penceresindeki hazır ZIP dosyasını yükleyin. Mix için bağlamı yapıştırın.
+        düğmesine basın. <strong>Import from GitHub</strong> penceresinde GitHub izni uygulama içinde açılır;
+        izni orada onaylayın. <strong>"The caller does not have permission"</strong> görürseniz GitHub'da Google AI
+        Studio uygulamasının bu repoya erişimi olduğundan emin olun. Yine olmazsa <strong>Upload files</strong> ile
+        hazır ZIP dosyasını yükleyin.
       </div>
 
       <div className="studio-frame" ref={wrapRef}>
