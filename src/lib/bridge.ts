@@ -263,6 +263,10 @@ function createBrowserFallback(): UasApi {
       },
       back: async () => ({ ok: true }),
       reload: async () => ({ ok: true }),
+      resetSession: async () => {
+        openStudio(STUDIO_HOME);
+        return { ok: true };
+      },
       onNav: () => () => {},
     },
     projects: {

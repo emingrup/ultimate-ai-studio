@@ -157,6 +157,19 @@ export function StudioPane({ initialUrl }: StudioPaneProps) {
             >
               GitHub uygulama kurulumları
             </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                const ok = window.confirm(
+                  'AI Studio oturumu temizlenir ve Google hesabıyla yeniden giriş istenir. Devam edilsin mi?'
+                );
+                if (!ok) return;
+                void api.studio.resetSession().then(() => syncBounds());
+              }}
+            >
+              AI Studio oturumunu yenile (yeniden giriş)
+            </button>
           </span>
         ) : null}
       </div>

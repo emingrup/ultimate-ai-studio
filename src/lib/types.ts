@@ -145,6 +145,7 @@ export interface UasApi {
     navigate: (url: string) => Promise<{ ok: boolean }>;
     back: () => Promise<{ ok: boolean }>;
     reload: () => Promise<{ ok: boolean }>;
+    resetSession: () => Promise<{ ok: boolean }>;
     onNav: (callback: (nav: StudioNav) => void) => () => void;
   };
   projects: {

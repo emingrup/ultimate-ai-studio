@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('uas', {
     navigate: (url) => invoke('studio:navigate', url),
     back: () => invoke('studio:back'),
     reload: () => invoke('studio:reload'),
+    resetSession: () => invoke('studio:reset-session'),
     onNav: (callback) => {
       const listener = (_event, data) => callback(data);
       ipcRenderer.on('studio:nav', listener);

@@ -813,12 +813,13 @@ function registerIpc() {
     if (!mainWindow) return { ok: false, error: 'Pencere yok.' };
     const view = ensureStudioView();
     const target = isStudioUrl(url) ? url : STUDIO_HOME;
-    if (!view.webContents.getURL()) {
-      await view.webContents.loadURL(target).catch(() => {});
-    } else if (url && isStudioUrl(url) && view.webContents.getURL() !== url) {
-      await view.webContents.loadURL(target).catch(() => {});
-    }
+    // Görünümü hemen bağla; sayfa yüklemesini beklemek paneli kilitler.
     attachStudioView();
+    if (!view.webContents.getURL()) {
+      void view.webContents.loadURL(target).catch(() => {});
+    } else if (url && isStudioUrl(url) && view.webContents.getURL() !== url) {
+      void view.webContents.loadURL(target).catch(() => {});
+    }
     return { ok: true };
   });
 
@@ -836,8 +837,22 @@ function registerIpc() {
   ipcMain.handle('studio:navigate', async (_event, url) => {
     const view = ensureStudioView();
     const target = isStudioUrl(url) ? url : STUDIO_HOME;
-    await view.webContents.loadURL(target).catch(() => {});
     attachStudioView();
+    void view.webContents.loadURL(target).catch(() => {});
+    return { ok: true };
+  });
+
+  ipcMain.handle('studio:reset-session', async () => {
+    const view = ensureStudioView();
+    // AI Studio oturumunu temizle: Google ve GitHub bağlantısı sıfırlanır, yeniden giriş gerekir.
+    try {
+      await view.webContents.session.clearStorageData();
+      await view.webContents.session.clearCache();
+    } catch {
+      // Temizlik başarısız olsa da sayfayı yeniden yükle
+    }
+    attachStudioView();
+    void view.webContents.loadURL(STUDIO_HOME).catch(() => {});
     return { ok: true };
   });
 
