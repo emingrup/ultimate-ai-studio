@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+*.log
+.env
+.env.local
+
+# Android / Gradle local outputs
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/
+android/app/src/main/res/mipmap-*/ic_launcher_round.png
+*.AppImage
+*.apk
+*.aab

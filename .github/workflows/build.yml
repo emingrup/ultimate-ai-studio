@@ -1,0 +1,122 @@
+name: Build Electron AppImage & Universal APK
+
+# Tek akış: aynı iş içinde Electron AppImage ve universal APK derlenir.
+# GitHub Release oluşturulmaz. Çıktılar yalnızca iş akışı çıktısı (artifact) olarak yüklenir.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tek akış · AppImage + Universal APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK (API 34, licenses & local.properties)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/"*/bin/sdkmanager \
+            "$SDK_ROOT/tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Downloading Android command-line tools..."
+            TMP_ZIP="$(mktemp /tmp/cmdline-tools.XXXXXX.zip)"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            TMP_DIR="$(mktemp -d /tmp/cmdline-extract.XXXXXX)"
+            unzip -q "$TMP_ZIP" -d "$TMP_DIR"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$TMP_DIR/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf "$TMP_ZIP" "$TMP_DIR"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+          echo "sdk.dir=$SDK_ROOT" > android/local.properties
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+          echo "Android SDK ready at $SDK_ROOT"
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck and build web UI
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Copy web UI into Android assets
+        run: |
+          rm -rf android/app/src/main/assets
+          mkdir -p android/app/src/main/assets
+          cp -r dist/* android/app/src/main/assets/
+
+      - name: Build universal Android APK (armv7, arm64-v8a, x86, x86_64)
+        working-directory: android
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          mkdir -p ../artifacts
+          cp app/build/outputs/apk/release/app-release.apk ../artifacts/Ultimate-AI-Studio-android-universal.apk
+          ls -lh ../artifacts/Ultimate-AI-Studio-android-universal.apk
+
+      - name: Build Electron AppImage
+        run: |
+          npm run dist:linux
+          mkdir -p artifacts
+          cp release/Ultimate-AI-Studio-linux-x86_64.AppImage artifacts/Ultimate-AI-Studio-linux-x86_64.AppImage
+          ls -lh artifacts/Ultimate-AI-Studio-linux-x86_64.AppImage
+
+      - name: Upload build outputs (no GitHub Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultimate-ai-studio-build
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14
