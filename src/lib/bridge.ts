@@ -296,8 +296,8 @@ function createBrowserFallback(): UasApi {
           steps: [
             'Repo bağlantısı panoya kopyalandı.',
             'AI Studio yeni sekmede açıldı.',
-            'Build sayfasında + düğmesine basın.',
-            'Import from GitHub seçin ve bağlantıyı yapıştırın.',
+            'Build sayfasında yazı kutusunun solundaki + (Add files) düğmesine basın.',
+            'Import from GitHub varsa bağlantıyı yapıştırın. Yoksa ZIP indirip Upload files ile yükleyin.',
           ],
         };
       },
@@ -316,6 +316,7 @@ function createBrowserFallback(): UasApi {
         await copyText(text);
         return { ok: true };
       },
+      showItem: async () => ({ ok: false, error: 'Dosya gösterme masaüstü uygulamasında çalışır.' }),
       info: async (): Promise<SystemInfo> => ({
         ok: true,
         platform: 'web',

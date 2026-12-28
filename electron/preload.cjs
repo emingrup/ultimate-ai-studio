@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('uas', {
   system: {
     openExternal: (url) => invoke('system:open-external', url),
     copy: (text) => invoke('system:copy', text),
+    showItem: (targetPath) => invoke('system:show-item', targetPath),
     info: () => invoke('system:info'),
   },
   window: {

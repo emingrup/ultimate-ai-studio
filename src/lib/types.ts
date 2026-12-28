@@ -104,6 +104,7 @@ export interface ImportResult {
   error?: string;
   project?: ProjectRecord;
   mixFile?: string;
+  zipFile?: string;
   mixPreview?: string;
   copied?: boolean;
   steps?: string[];
@@ -155,6 +156,7 @@ export interface UasApi {
   system: {
     openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
     copy: (text: string) => Promise<{ ok: boolean }>;
+    showItem: (targetPath: string) => Promise<{ ok: boolean; error?: string }>;
     info: () => Promise<SystemInfo>;
   };
   window: {

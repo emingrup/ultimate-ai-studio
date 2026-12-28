@@ -7,7 +7,7 @@ Google AI Studio'yu GitHub ile birleştiren hızlı Electron masaüstü uygulama
 - **GitHub girişi:** Kişisel erişim jetonu (PAT) veya `GITHUB_TOKEN` ortam değişkeni. Jeton cihazda Electron `safeStorage` ile şifreli saklanır.
 - **Proje yönetimi:** Bağlı tüm repoları listeleme, arama, filtreleme, detay görüntüleme, düzenleme (ad, açıklama, site, konular, görünürlük, arşiv), oluşturma ve silme.
 - **AI Studio paneli:** `aistudio.google.com` gömülü `WebContentsView` içinde açılır. Google oturumu kalıcıdır. Build, Chat ve API Keys sekmeleri vardır.
-- **AI Studio'ya aktarma:** Seçilen repo yeni proje olarak klonlanır. Repo bağlantısı panoya kopyalanır. AI Studio Build içinde **Import from GitHub** ile içe aktarılır.
+- **AI Studio'ya aktarma:** Seçilen repo klonlanır ve ZIP dosyası hazırlanır. Repo bağlantısı panoya kopyalanır. AI Studio Build'de **+ (Add files)** menüsünden **Import from GitHub** varsa bağlantı yapıştırılır. Yoksa **Upload files** ile hazır ZIP yüklenir.
 - **Mix ile klonlama:** Repo klonlanır. Dosyalar `MIX.md` ve pano içinde tek bağlama dönüştürülür. AI Studio'da yapıştırıp uygulama klonlanır.
 - **İçe aktarılanlar:** Yerel klon kayıtları, klasörü açma ve kaydı silme.
 - **Tek akış derleme:** GitHub Actions içinde Electron AppImage ve universal APK aynı işte derlenir ve GitHub Release sürümüne eklenir. Artifact kullanılmaz.

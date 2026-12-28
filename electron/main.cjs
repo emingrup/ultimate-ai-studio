@@ -216,6 +216,19 @@ async function runGit(args, env, cwd) {
   return execFileAsync('git', args, { env, cwd, windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
 }
 
+async function createRepoZip(dir, fullName, branch) {
+  const out = path.join(workspaceRoot(), `${safeDirName(fullName)}-${safeDirName(branch)}.zip`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  try {
+    fs.unlinkSync(out);
+  } catch {
+    // Eski zip yok
+  }
+  // git archive, çalışma ağacının tamamını git geçmişi olmadan zip yapar.
+  await runGit(['-C', dir, 'archive', '--format=zip', '--output', out, 'HEAD'], gitAuthEnv(''));
+  return fs.existsSync(out) ? out : '';
+}
+
 async function cloneOrUpdateRepo(repo, branch, token) {
   const fullName = repo.fullName || `${repo.owner}/${repo.name}`;
   const dir = path.join(workspaceRoot(), safeDirName(fullName));
@@ -667,6 +680,7 @@ function registerIpc() {
 
     let mixText = '';
     let mixFile = '';
+    let zipFile = '';
     if (mode === 'mix') {
       const files = collectRepoFiles(cloned.dir);
       mixText = buildMixDocument(repo, cloned.branch, cloned.dir, files);
@@ -675,6 +689,11 @@ function registerIpc() {
       clipboard.writeText(mixText);
     } else {
       clipboard.writeText(repo.htmlUrl || `https://github.com/${repo.fullName}`);
+      try {
+        zipFile = await createRepoZip(cloned.dir, repo.fullName, cloned.branch);
+      } catch {
+        zipFile = ''; // ZIP oluşmazsa bağlantı ile içe aktarma yine denenebilir
+      }
     }
 
     const projects = listProjects();
@@ -697,6 +716,7 @@ function registerIpc() {
       ok: true,
       project: record,
       mixFile,
+      zipFile,
       mixPreview: mixText ? mixText.slice(0, 1800) : '',
       copied: true,
       steps: mode === 'mix' ? [
@@ -705,10 +725,10 @@ function registerIpc() {
         'Bağlam panoya kopyalandı.',
         'AI Studio Build sayfası açılıyor. Yeni uygulama açıp bağlamı yapıştırın.',
       ] : [
-        'Repo yerel klasöre klonlandı.',
-        'Repo bağlantısı panoya kopyalandı.',
-        'AI Studio Build sayfasında + düğmesine basın.',
-        'Import from GitHub seçin ve bağlantıyı yapıştırın.',
+        'Repo yerel klasöre klonlandı ve ZIP dosyası hazırlandı.',
+        'AI Studio Build sayfasında yazı kutusunun solundaki + (Add files) düğmesine basın.',
+        'Menüde Import from GitHub varsa repo bağlantısını yapıştırın.',
+        'Import from GitHub görünmüyorsa Upload files / Dosya yükle seçip hazır ZIP dosyasını seçin.',
       ],
     };
   });
@@ -795,6 +815,15 @@ function registerIpc() {
 
   ipcMain.handle('system:copy', async (_event, text) => {
     clipboard.writeText(String(text || ''));
+    return { ok: true };
+  });
+
+  ipcMain.handle('system:show-item', async (_event, targetPath) => {
+    const clean = String(targetPath || '');
+    if (!clean || !clean.startsWith(workspaceRoot()) || !fs.existsSync(clean)) {
+      return { ok: false, error: 'Dosya bulunamadı.' };
+    }
+    shell.showItemInFolder(clean);
     return { ok: true };
   });
 

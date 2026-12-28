@@ -124,6 +124,21 @@ export function StudioPane({ initialUrl }: StudioPaneProps) {
         </button>
       </div>
 
+      <div
+        className="studio-guide"
+        style={{
+          padding: '6px 12px',
+          fontSize: 11.5,
+          color: 'var(--text-2, #a1a1aa)',
+          borderBottom: '1px solid var(--border, #2a2a33)',
+          background: 'var(--bg-1, #111116)',
+        }}
+      >
+        GitHub'dan içe aktarma: Build sayfasında yazı kutusunun solundaki <strong>+ (Add files)</strong>{' '}
+        düğmesine basın. <strong>Import from GitHub</strong> yoksa <strong>Upload files</strong> seçip repo
+        penceresindeki hazır ZIP dosyasını yükleyin. Mix için bağlamı yapıştırın.
+      </div>
+
       <div className="studio-frame" ref={wrapRef}>
         {!isDesktop ? (
           <div className="studio-placeholder">

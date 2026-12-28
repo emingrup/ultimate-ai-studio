@@ -387,7 +387,7 @@ export function ImportDialog({ repo, onClose, onOpenStudio, onProjectsChanged, o
     }
     setResult(res);
     onProjectsChanged();
-    onToast(mode === 'mix' ? 'Repo mix ile klonlandı' : 'Repo içe aktarıldı');
+    onToast(mode === 'mix' ? 'Repo mix ile klonlandı' : 'Repo klonlandı, ZIP hazırlandı');
   };
 
   const copyLink = async () => {
@@ -453,8 +453,8 @@ export function ImportDialog({ repo, onClose, onOpenStudio, onProjectsChanged, o
                 <Upload size={15} /> Yeni proje olarak içe aktar
               </span>
               <span className="mode-card-desc">
-                Repo yerel klasöre klonlanır. Bağlantı panoya kopyalanır. AI Studio Build içinde
-                Import from GitHub ile yeni uygulama açılır.
+                Repo klonlanır, ZIP dosyası hazırlanır. Repo bağlantısı panoya kopyalanır.
+                AI Studio Build'de + menüsünden Import from GitHub ya da ZIP yükleme kullanılır.
               </span>
             </button>
             <button
@@ -504,7 +504,7 @@ export function ImportDialog({ repo, onClose, onOpenStudio, onProjectsChanged, o
           <div className="info-box">
             {mode === 'mix'
               ? 'Mix: repo dosyaları tek bir bağlam dosyasına dönüştürülür. Büyük ve ikili dosyalar atlanır.'
-              : 'İçe aktarma: repo yerel çalışma alanına klonlanır. AI Studio Build sayfasında + düğmesi ve Import from GitHub gerekir.'}
+              : 'İçe aktarma: repo klonlanır ve ZIP hazırlanır. Build sayfasında + menüsünde Import from GitHub yoksa Upload files / Dosya yükle ile ZIP dosyasını seçin.'}
           </div>
         </>
       ) : (
@@ -527,6 +527,34 @@ export function ImportDialog({ repo, onClose, onOpenStudio, onProjectsChanged, o
             <div className="field">
               <span className="field-label">Mix dosyası</span>
               <div className="path-box mono">{result.mixFile}</div>
+            </div>
+          ) : null}
+          {result.zipFile ? (
+            <div className="field">
+              <span className="field-label">ZIP dosyası (AI Studio'ya yüklemek için)</span>
+              <div className="path-box mono">{result.zipFile}</div>
+              <div className="action-row" style={{ marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={async () => {
+                    await api.system.copy(result.zipFile || '');
+                    onToast('ZIP yolu kopyalandı');
+                  }}
+                >
+                  <Copy size={13} /> ZIP Yolunu Kopyala
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={async () => {
+                    const res = await api.system.showItem(result.zipFile || '');
+                    if (!res.ok) onToast(res.error || 'Dosya gösterilemedi');
+                  }}
+                >
+                  <FolderOpen size={13} /> ZIP'i Klasörde Göster
+                </button>
+              </div>
             </div>
           ) : null}
           {result.mixPreview ? (
